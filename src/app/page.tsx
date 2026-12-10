@@ -45,7 +45,7 @@ export default function Home() {
         <div className="flex items-center gap-2 mb-6">
           <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
           <span className="text-xs font-semibold tracking-widest uppercase text-amber-700">
-            Karnataka's coastal gem
+            Karnataka coastal gem
           </span>
         </div>
  
