@@ -1,31 +1,87 @@
-import { UdupiEvent } from "@/features/events/types/event";
 
-const API_URL =
+import type {
+  EventCreate,
+  EventUpdate,
+  UdupiEvent,
+} from "@/features/events/types/event";
+
+const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://udupi-map-backend.onrender.com";
+  "https://udupi-map-backend.onrender.com"
+).replace(/\/+$/, "");
 
-export async function getEvents(): Promise<UdupiEvent[]> {
-  const response = await fetch(`${API_URL}/events/`, {
-    cache: "no-store",
+// Common API request handler
+async function apiRequest<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 
   if (!response.ok) {
-    throw new Error("Failed to fetch events");
+    const body = await response.json().catch(() => null);
+
+    const message = body?.detail
+      ? typeof body.detail === "string"
+        ? body.detail
+        : JSON.stringify(body.detail)
+      : `API request failed (${response.status})`;
+
+    throw new Error(message);
   }
 
-  return response.json();
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
 }
 
+// Get all events
+export async function getEvents(): Promise<UdupiEvent[]> {
+  return apiRequest<UdupiEvent[]>("/events/", {
+    cache: "no-store",
+  });
+}
+
+// Get event by ID
 export async function getEventById(
   id: number
 ): Promise<UdupiEvent> {
-  const response = await fetch(`${API_URL}/events/${id}`, {
+  return apiRequest<UdupiEvent>(`/events/${id}`, {
     cache: "no-store",
   });
+}
 
-  if (!response.ok) {
-    throw new Error("Event not found");
-  }
+// Create event
+export async function createEvent(
+  payload: EventCreate
+): Promise<UdupiEvent> {
+  return apiRequest<UdupiEvent>("/events/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
 
-  return response.json();
+// Update event
+export async function updateEvent(
+  id: number,
+  payload: EventUpdate
+): Promise<UdupiEvent> {
+  return apiRequest<UdupiEvent>(`/events/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+// Delete event
+export async function deleteEvent(id: number): Promise<void> {
+  return apiRequest<void>(`/events/${id}`, {
+    method: "DELETE",
+  });
 }
