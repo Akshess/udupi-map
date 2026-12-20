@@ -8,6 +8,12 @@ export interface EventSchedule {
   is_all_day: boolean;
 }
 
+export interface EventSocialLink {
+  id?: number;
+  name: string;
+  url: string;
+}
+
 export interface UdupiEvent {
   id: number;
 
@@ -22,6 +28,10 @@ export interface UdupiEvent {
 
   start_date: string;
   end_date: string;
+
+  // Event media and external links
+  image_urls: string[];
+  social_links: EventSocialLink[];
 
   created_by: string | null;
   created_at: string;
@@ -42,6 +52,10 @@ export interface EventCreate {
   location: string;
   start_date: string;
   end_date: string;
+
+  image_urls?: string[];
+  social_links?: EventSocialLink[];
+
   schedules: EventScheduleCreate[];
 }
 
@@ -55,6 +69,10 @@ export interface EventUpdate {
   location?: string;
   start_date?: string;
   end_date?: string;
+
+  image_urls?: string[];
+  social_links?: EventSocialLink[];
+
   schedules?: EventScheduleCreate[];
 }
 

@@ -60,10 +60,12 @@ export async function getEventById(
 
 // Create event
 export async function createEvent(
-  payload: EventCreate
+  payload: EventCreate,
+  accessToken: string,
 ): Promise<UdupiEvent> {
   return apiRequest<UdupiEvent>("/events/", {
     method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify(payload),
   });
 }
@@ -71,17 +73,20 @@ export async function createEvent(
 // Update event
 export async function updateEvent(
   id: number,
-  payload: EventUpdate
+  payload: EventUpdate,
+  accessToken: string,
 ): Promise<UdupiEvent> {
   return apiRequest<UdupiEvent>(`/events/${id}`, {
     method: "PUT",
+    headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify(payload),
   });
 }
 
 // Delete event
-export async function deleteEvent(id: number): Promise<void> {
+export async function deleteEvent(id: number, accessToken: string): Promise<void> {
   return apiRequest<void>(`/events/${id}`, {
     method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
 }

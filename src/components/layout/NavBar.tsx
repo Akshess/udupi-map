@@ -3,7 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { UserCircleIcon, Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { useAuth } from "@/features/auth/components/AuthProvider";
 
 interface NavbarItem {
   label: string;
@@ -17,13 +19,7 @@ interface NavbarProps {
 
 const defaultLinks: NavbarItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "Story",
-    children: [
-      { label: "Our Story", href: "/stories/our-story" },
-      { label: "Your Story", href: "/stories/your-story" },
-    ],
-  },
+  { label: "Story", href: "/stories" },
   { label: "Events", href: "/events" },
   {
     label: "My City",
@@ -40,7 +36,7 @@ const defaultLinks: NavbarItem[] = [
     ],
   },
   { label: "Transportation", href: "/transportation" },
-  { label: "Raise Issue", href: "/raise-issue" },
+  { label: "Community", href: "/community" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -125,7 +121,7 @@ function DesktopDropdown({ item }: { item: NavbarItem }) {
       {open && (
         <ul
           role="menu"
-          className="absolute left-0 top-full z-50 mt-1 min-w-[220px] rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg shadow-gray-100/80"
+          className="absolute left-0 top-full z-[1100] mt-1 min-w-[220px] rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg shadow-gray-100/80"
         >
           {item.children!.map((child) =>
             child.children ? (
@@ -173,7 +169,7 @@ function DesktopSubDropdown({ item, onClose }: { item: NavbarItem; onClose: () =
       {open && (
         <ul
           role="menu"
-          className="absolute left-full top-0 z-50 min-w-[200px] rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg shadow-gray-100/80"
+          className="absolute left-full top-0 z-[1100] min-w-[200px] rounded-xl border border-gray-100 bg-white py-1.5 shadow-lg shadow-gray-100/80"
         >
           {item.children!.map((subItem) => (
             <li key={subItem.label} role="none">
@@ -196,9 +192,24 @@ function DesktopSubDropdown({ item, onClose }: { item: NavbarItem; onClose: () =
 // ── Navbar ────────────────────────────────────────────────────────────────────
 const Navbar: React.FC<NavbarProps> = ({ items = defaultLinks }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const { user, loading, signOut } = useAuth();
+  const router = useRouter();
+
+  async function handleSignOut() {
+    setAuthError("");
+    try {
+      await signOut();
+      setMobileOpen(false);
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setAuthError("Unable to log out. Please try again.");
+    }
+  }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-[1000] border-b border-gray-100 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center px-4 md:px-6">
 
         {/* Logo */}
@@ -239,14 +250,28 @@ const Navbar: React.FC<NavbarProps> = ({ items = defaultLinks }) => {
             <span className="text-xs font-semibold text-amber-700">0</span>
           </div>
 
-          {/* Profile */}
-          <button
-            type="button"
-            aria-label="Open profile"
-            className="rounded-full p-0.5 text-gray-500 hover:text-teal-800 transition-colors"
+          <div className="hidden items-center gap-2 sm:flex">
+            {loading ? (
+              <span className="h-9 w-24 animate-pulse rounded-full bg-gray-100" aria-label="Checking account" />
+            ) : user ? (
+              <>
+                <Link href="/profile" className="rounded-full px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-800">Profile</Link>
+                <button type="button" onClick={handleSignOut} className="rounded-full border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-gray-300 hover:bg-gray-50">Log out</button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="rounded-full px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">Log in</Link>
+                <Link href="/signup" className="rounded-full bg-teal-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-900">Sign up</Link>
+              </>
+            )}
+          </div>
+          <Link
+            href={user ? "/profile" : "/login"}
+            aria-label={user ? "Open profile" : "Log in"}
+            className="rounded-full p-0.5 text-gray-500 transition-colors hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:hidden"
           >
             <UserCircleIcon className="h-8 w-8" />
-          </button>
+          </Link>
 
           {/* Mobile menu toggle */}
           <button
@@ -275,6 +300,20 @@ const Navbar: React.FC<NavbarProps> = ({ items = defaultLinks }) => {
                 onClose={() => setMobileOpen(false)}
               />
             ))}
+            <div className="flex items-center gap-3 px-4 pt-4">
+              {user ? (
+                <>
+                  <Link href="/profile" onClick={() => setMobileOpen(false)} className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-center text-sm font-semibold text-gray-700">Profile</Link>
+                  <button type="button" onClick={handleSignOut} className="flex-1 rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-700">Log out</button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setMobileOpen(false)} className="flex-1 rounded-lg border border-gray-200 px-4 py-2.5 text-center text-sm font-semibold text-gray-700">Log in</Link>
+                  <Link href="/signup" onClick={() => setMobileOpen(false)} className="flex-1 rounded-lg bg-teal-800 px-4 py-2.5 text-center text-sm font-semibold text-white">Sign up</Link>
+                </>
+              )}
+            </div>
+            {authError && <p role="alert" className="px-4 pt-2 text-sm text-red-700">{authError}</p>}
           </nav>
         </div>
       )}

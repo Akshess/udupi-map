@@ -39,7 +39,7 @@ export default function UdupiMap() {
     <MapContainer
       center={[13.35, 74.75]}
       zoom={10}
-      style={{ height: "100vh", width: "100%" }}
+      style={{ height: "100%", width: "100%" }}
     >
       <TileLayer
         attribution="&copy; OpenStreetMap contributors"

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+Reflect.deleteProperty(L.Icon.Default.prototype, "_getIconUrl");
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
   iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
@@ -14,14 +14,14 @@ L.Icon.Default.mergeOptions({
 
 export default function PanchayatMap() {
   const router = useRouter();
-  const [geoData, setGeoData] = useState<any>(null);
+  const [geoData, setGeoData] = useState<GeoJSON.FeatureCollection | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/geojson/gram-panchayat.geojson")
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.url}`);
-        return res.json();
+        return res.json() as Promise<GeoJSON.FeatureCollection>;
       })
       .then(setGeoData)
       .catch((err) => {
@@ -30,7 +30,7 @@ export default function PanchayatMap() {
       });
   }, []);
 
-  function onEachFeature(feature: any, layer: L.Layer) {
+  function onEachFeature(feature: GeoJSON.Feature, layer: L.Layer) {
     const lgdCode = Number(feature.properties?.LGDGPCode);
     const name = feature.properties?.KGISVill_2 ?? `GP ${lgdCode}`;
 
@@ -41,11 +41,11 @@ export default function PanchayatMap() {
         click: () => {
           router.push(`/my-city/Administrative/gram-panchayats/${lgdCode}`);
         },
-        mouseover: (e: any) => {
-          e.target.setStyle({ fillOpacity: 0.75, weight: 2 });
+        mouseover: (event: L.LeafletMouseEvent) => {
+          (event.target as L.Path).setStyle({ fillOpacity: 0.75, weight: 2 });
         },
-        mouseout: (e: any) => {
-          e.target.setStyle({ fillOpacity: 0.4, weight: 1 });
+        mouseout: (event: L.LeafletMouseEvent) => {
+          (event.target as L.Path).setStyle({ fillOpacity: 0.4, weight: 1 });
         },
       });
     }
