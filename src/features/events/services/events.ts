@@ -60,11 +60,15 @@ export async function getEventById(
 
 // Create event
 export async function createEvent(
-  payload: EventCreate
+  payload: EventCreate,
+  accessToken: string
 ): Promise<UdupiEvent> {
   return apiRequest<UdupiEvent>("/events/", {
     method: "POST",
     body: JSON.stringify(payload),
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
 }
 
