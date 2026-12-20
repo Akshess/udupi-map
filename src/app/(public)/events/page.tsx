@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -16,7 +16,7 @@ const TAB_PATHS: Record<EventTab, string> = {
   "my-events": "/events?section=my-events",
 };
 
-export default function EventsPage() {
+function EventsContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -268,5 +268,13 @@ export default function EventsPage() {
       )}
 
     </main>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <Suspense fallback={<main className="mx-auto min-h-screen max-w-6xl px-5 py-8" />}>
+      <EventsContent />
+    </Suspense>
   );
 }
